@@ -220,7 +220,6 @@ a {
     letter-spacing: -0.02em;
   }
 
-  .sponsorship__tiers,
   .sponsorship__extras {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
@@ -277,6 +276,146 @@ a {
     }
   }
 
+  .tiers {
+    overflow-x: auto;
+    background: var(--color-surface);
+    border: 1px solid #D9C7BA;
+  }
+
+  .tiers__table {
+    width: 100%;
+    min-width: 560px;
+    border-collapse: collapse;
+    font-size: 13px;
+    table-layout: fixed;
+
+    th,
+    td {
+      padding: 12px 16px;
+      text-align: left;
+      vertical-align: top;
+      border-top: 1px solid #D9C7BA;
+    }
+
+    thead th {
+      border-top: 0;
+      font: 400 26px/1.1 var(--font-serif);
+      letter-spacing: -0.02em;
+
+      .sponsorship__price {
+        display: block;
+        margin-top: 4px;
+      }
+    }
+
+    thead td {
+      border-top: 0;
+    }
+
+    tbody th {
+      width: 26%;
+      font-weight: 400;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--color-muted);
+    }
+  }
+
+  .tiers__none {
+    color: var(--color-placeholder);
+  }
+
+  .picker__slots,
+  .picker__options {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .picker__slot {
+    min-height: 40px;
+    padding: 4px;
+    border: 1px dashed var(--color-accent);
+    display: flex;
+
+    &:empty::after {
+      content: "Drop an extra here";
+      margin: auto;
+      font-size: 11px;
+      color: var(--color-placeholder);
+    }
+
+    &:has(.picker__option) {
+      border-style: solid;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--color-accent);
+      outline-offset: 1px;
+    }
+  }
+
+  .picker__pool {
+    margin-top: 16px;
+    padding: 20px;
+    border: 1px solid #D9C7BA;
+    font-size: 13px;
+  }
+
+  .picker__hint {
+    margin: 0 0 12px;
+    color: var(--color-muted);
+  }
+
+  .picker__options {
+    min-height: 40px;
+    flex-flow: row wrap;
+
+    .picker__option {
+      flex: 0 1 auto;
+    }
+  }
+
+  .picker__option {
+    position: relative;
+    flex: 1;
+    padding: 6px 10px 6px 26px;
+    background: var(--color-surface);
+    border: 1px solid #D9C7BA;
+    cursor: grab;
+    user-select: none;
+
+    &::before {
+      content: "◆";
+      position: absolute;
+      left: 10px;
+      font-size: 8px;
+      line-height: 2.6;
+      color: var(--color-accent);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--color-accent);
+      outline-offset: 1px;
+    }
+
+    &.is-dragging {
+      opacity: 0.4;
+    }
+
+    &.is-selected {
+      outline: 2px solid var(--color-accent);
+    }
+  }
+
+  .is-over {
+    background: color-mix(in srgb, var(--color-accent) 12%, transparent);
+  }
+
   .sponsorship__card--wide {
     margin-top: 16px;
     background: transparent;
@@ -290,26 +429,6 @@ a {
   .sponsorship__price {
     font: italic 400 20px/1.2 var(--font-serif);
     color: var(--color-accent);
-  }
-
-  .sponsorship__facts {
-    margin: 16px 0;
-    padding: 10px 0;
-    border-block: 1px solid #D9C7BA;
-
-    div {
-      display: flex;
-      justify-content: space-between;
-    }
-
-    dt {
-      color: var(--color-muted);
-    }
-
-    dd {
-      margin: 0;
-      font-weight: 500;
-    }
   }
 
   .sponsorship__included {
