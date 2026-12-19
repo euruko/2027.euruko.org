@@ -139,7 +139,7 @@ describe("sponsorship requests", () => {
 
     assert.equal(response.status, 200);
     assert.equal(response.headers.get("Access-Control-Allow-Origin"), "https://2027.euruko.org");
-    assert.deepEqual(await response.json(), { sent: true });
+    assert.deepEqual(await response.json(), { sent: true, error: null });
     assert.equal(sent.length, 1);
     assert.equal(sent[0].to, "sponsors@euruko.org");
     assert.deepEqual(sent[0].reply, { name: "Acme", email: "ada@acme.example" });
@@ -163,7 +163,9 @@ describe("sponsorship requests", () => {
     assert.equal((await request({ ...valid, choice: "" })).status, 422);
 
     stubFetch({ turnstile: false });
-    assert.equal((await request(valid)).status, 422);
+    const failed = await request(valid);
+    assert.equal(failed.status, 403);
+    assert.deepEqual(await failed.json(), { sent: false, error: "verification" });
     assert.equal(sent.length, 0);
   });
 
@@ -175,7 +177,8 @@ describe("sponsorship requests", () => {
     const response = await request(valid);
     console.error = original;
 
-    assert.deepEqual(await response.json(), { sent: false });
+    assert.equal(response.status, 502);
+    assert.deepEqual(await response.json(), { sent: false, error: "delivery" });
   });
 
   it("pretends to succeed on the honeypot without sending", async () => {
@@ -183,7 +186,7 @@ describe("sponsorship requests", () => {
     stubMailer();
     const response = await request({ ...valid, website: "http://spam.example" });
 
-    assert.deepEqual(await response.json(), { sent: true });
+    assert.deepEqual(await response.json(), { sent: true, error: null });
     assert.equal(sent.length, 0);
   });
 

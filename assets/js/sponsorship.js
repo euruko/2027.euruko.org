@@ -274,30 +274,64 @@ document.addEventListener("drop", (event) => {
   render();
 });
 
+const usedTokens = new Set();
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+const freshToken = async () => {
+  for (let attempt = 0; attempt < 80; attempt++) {
+    const token = window.turnstile?.getResponse();
+    if (token && !usedTokens.has(token)) return token;
+    await wait(250);
+  }
+  return null;
+};
+
+const post = async () => {
+  const token = await freshToken();
+  if (!token) return "verification";
+
+  usedTokens.add(token);
+  const body = new FormData(form);
+  body.set("cf-turnstile-response", token);
+  body.set("choice", choice);
+
+  try {
+    const response = await fetch(form.action, { method: "POST", body });
+    const result = await response.json();
+    return result.sent ? null : result.error || "delivery";
+  } catch {
+    return "delivery";
+  } finally {
+    window.turnstile?.reset();
+  }
+};
+
+const failures = {
+  invalid: "Please check the company name and the email address.",
+  verification: `We could not check that you are not a robot. Please try again or write to ${data.email}.`,
+  delivery: `Sorry, we could not send it. Please try again or write to ${data.email}.`,
+};
+
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
   const button = form.querySelector("button");
-  const body = new FormData(form);
-  body.set("choice", choice);
+  const label = button.textContent;
   button.disabled = true;
+  button.textContent = "Sending…";
+  status.hidden = true;
 
-  let ok = false;
-  try {
-    const response = await fetch(form.action, { method: "POST", body });
-    ok = response.ok && (await response.json()).sent === true;
-  } catch {
-    ok = false;
-  }
+  let error = await post();
+  if (error === "verification") error = await post();
 
   button.disabled = false;
+  button.textContent = label;
   status.hidden = false;
-  if (ok) {
+  if (error) {
+    status.textContent = failures[error];
+  } else {
     sentChoice = choice;
     status.textContent = "Thanks! We received your request and will get back to you soon.";
     render();
-  } else {
-    status.textContent = `Sorry, that did not work. Please try again or write to ${data.email}.`;
-    window.turnstile?.reset();
   }
 });
 

@@ -14,8 +14,9 @@ export default {
     }
 
     if (new URL(request.url).pathname === "/sponsorship") {
-      const sent = await requestSponsorship(request, env);
-      return Response.json({ sent }, { status: sent ? 200 : 422, headers: { "Access-Control-Allow-Origin": origin } });
+      const error = await requestSponsorship(request, env);
+      const status = { invalid: 422, verification: 403, delivery: 502 }[error] || 200;
+      return Response.json({ sent: !error, error }, { status, headers: { "Access-Control-Allow-Origin": origin } });
     }
 
     const outcome = await subscribe(request, env);
@@ -47,9 +48,9 @@ async function requestSponsorship(request, env) {
   const email = oneLine(form.get("email"), 254);
   const choice = String(form.get("choice") || "").trim().slice(0, 5000);
 
-  if (form.get("website")) return true;
-  if (!company || !choice || !EMAIL_PATTERN.test(email)) return false;
-  if (!(await humanVerified(form.get("cf-turnstile-response"), request, env))) return false;
+  if (form.get("website")) return null;
+  if (!company || !choice || !EMAIL_PATTERN.test(email)) return "invalid";
+  if (!(await humanVerified(form.get("cf-turnstile-response"), request, env))) return "verification";
 
   try {
     await mailer.send(env, {
@@ -59,10 +60,10 @@ async function requestSponsorship(request, env) {
       subject: `Sponsorship request: ${company}`,
       text: `Company: ${company}\nEmail: ${email}\n\n${choice}\n`,
     });
-    return true;
+    return null;
   } catch (error) {
     console.error("Sponsorship email failed", error);
-    return false;
+    return "delivery";
   }
 }
 
