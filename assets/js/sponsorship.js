@@ -146,10 +146,11 @@ const renderSummary = () => {
   totalLine.hidden = empty;
   totalLine.textContent = `Total ${euro(total)} excl. VAT`;
 
-  choice = choiceText(summary, total);
+  choice = empty ? "" : choiceText(summary, total);
   const sent = choice === sentChoice;
-  form.hidden = empty || sent;
-  document.querySelector("[data-summary-note]").hidden = empty || sent;
+  form.hidden = sent;
+  form.querySelector("button").textContent = empty ? "Send us your message \u2192" : "Send us this package \u2192";
+  document.querySelector("[data-summary-note]").hidden = sent;
   if (!sent) status.hidden = true;
 };
 
@@ -331,6 +332,12 @@ const failures = {
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
+  if (!choice && !form.comments.value.trim()) {
+    status.hidden = false;
+    status.textContent = "Choose a package or an option above, or write us a comment.";
+    return;
+  }
+
   const button = form.querySelector("button");
   const label = button.textContent;
   button.disabled = true;
@@ -347,6 +354,7 @@ form.addEventListener("submit", async (event) => {
     status.textContent = failures[error];
   } else {
     sentChoice = choice;
+    form.comments.value = "";
     status.textContent = "Thanks! We received your request and will get back to you soon.";
     render();
   }

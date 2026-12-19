@@ -559,6 +559,12 @@ a {
       order: 1;
       flex: 1 0 100%;
     }
+
+    .summary__comments {
+      flex-basis: 100%;
+      min-height: 96px;
+      resize: vertical;
+    }
   }
 
   .summary__status {

@@ -165,10 +165,11 @@ noindex: true
     <ul class="summary__lines" data-summary-lines></ul>
     <p class="summary__todo" data-summary-todo hidden></p>
     <p class="summary__total" data-summary-total hidden></p>
-    <form class="interest" data-summary-form action="{{ site.interest_endpoint }}/sponsorship" method="post" hidden>
+    <form class="interest" data-summary-form action="{{ site.interest_endpoint }}/sponsorship" method="post">
       <input class="interest__input" type="text" name="company" autocomplete="organization" required placeholder="company" aria-label="Company" maxlength="200">
       <input class="interest__input" type="email" name="email" autocomplete="email" required placeholder="email@" aria-label="Email" maxlength="254">
       <input class="interest__trap" type="text" name="website" tabindex="-1" autocomplete="off" data-1p-ignore data-bwignore data-lpignore="true" data-form-type="other" aria-hidden="true">
+      <textarea class="interest__input summary__comments" name="comments" placeholder="comments or questions (optional)" aria-label="Comments" maxlength="2000" rows="4"></textarea>
       <div class="summary__check" data-turnstile data-sitekey="{{ site.turnstile_site_key }}"></div>
       <button class="interest__button" type="submit">Send us this package →</button>
     </form>

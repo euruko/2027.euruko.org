@@ -47,9 +47,10 @@ async function requestSponsorship(request, env) {
   const company = oneLine(form.get("company"), 200);
   const email = oneLine(form.get("email"), 254);
   const choice = String(form.get("choice") || "").trim().slice(0, 5000);
+  const comments = String(form.get("comments") || "").trim().slice(0, 2000);
 
   if (form.get("website")) return null;
-  if (!company || !choice || !EMAIL_PATTERN.test(email)) return "invalid";
+  if (!company || !(choice || comments) || !EMAIL_PATTERN.test(email)) return "invalid";
   if (!(await humanVerified(form.get("cf-turnstile-response"), request, env))) return "verification";
 
   try {
@@ -58,7 +59,7 @@ async function requestSponsorship(request, env) {
       to: env.SPONSORS_EMAIL,
       reply: { name: company, email },
       subject: `Sponsorship request: ${company}`,
-      text: `Company: ${company}\nEmail: ${email}\n\n${choice}\n`,
+      text: [`Company: ${company}`, `Email: ${email}`, choice, comments && `Comments:\n${comments}`].filter(Boolean).join("\n\n") + "\n",
     });
     return null;
   } catch (error) {

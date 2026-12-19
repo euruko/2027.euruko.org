@@ -147,6 +147,18 @@ describe("sponsorship requests", () => {
     assert.match(sent[0].text, /Ruby package/);
   });
 
+  it("sends a comment with or without a chosen package", async () => {
+    stubFetch();
+    stubMailer();
+    await request({ ...valid, comments: "Can we pay in two parts?" });
+    await request({ ...valid, choice: "", comments: "Only a question for now" });
+
+    assert.equal(sent.length, 2);
+    assert.match(sent[0].text, /Ruby package[\s\S]*Comments:\nCan we pay in two parts\?/);
+    assert.doesNotMatch(sent[1].text, /Total/);
+    assert.match(sent[1].text, /Comments:\nOnly a question for now/);
+  });
+
   it("keeps the subject on one line", async () => {
     stubFetch();
     stubMailer();
