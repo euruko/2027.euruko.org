@@ -1,0 +1,140 @@
+---
+layout: print
+title: Sponsorship
+permalink: /sponsorship/print/
+---
+{%- assign data = site.data.sponsorship -%}
+{%- capture top -%}
+<div class="top">
+  <span class="brand"><img src="{{ '/assets/images/logo/euruko-2027-mark.svg' | relative_url }}" alt="">euruko_2027</span>
+  <span class="where">// modena, it</span>
+</div>
+{%- endcapture -%}
+{%- capture arches -%}
+<svg class="arches" viewBox="0 0 210 14" aria-hidden="true">
+  <g fill="none" stroke="#B5563A" stroke-width="1.5">
+    {%- for i in (0..8) %}<circle cx="{{ i | times: 24 | plus: 12 }}" cy="14" r="12.25"/>{% endfor %}
+  </g>
+  <rect y="12.4" width="210" height="1.6" fill="#B5563A"/>
+</svg>
+{%- endcapture -%}
+
+<section class="sheet cover">
+  {{ top }}
+  <div class="cover__body">
+    <img class="cover__mark" src="{{ '/assets/images/logo/euruko-2027-mark.svg' | relative_url }}" alt="Euruko 2027 logo">
+    <h1>Euruko 2027<br><em>Modena</em>, Italy</h1>
+    <p class="lead">The European Ruby conference.</p>
+    <p class="cover__title" data-cover-title>Sponsorship prospectus</p>
+  </div>
+  {{ arches }}
+</section>
+
+<section class="sheet" data-proposal hidden>
+  {{ top }}
+  <div class="section-head">
+    <p class="kicker">Our proposal</p>
+    <h2>A package for<br><em data-proposal-company></em></h2>
+  </div>
+  <p class="lead" data-proposal-note hidden></p>
+  <ul class="proposal__lines" data-proposal-lines></ul>
+  <p class="proposal__total" data-proposal-total></p>
+  <div class="proposal__change">
+    <p>This is only a suggestion. You can change the package as you like, and send it to us, here:</p>
+    <p><a data-proposal-link href="{{ site.url }}/sponsorship/"></a></p>
+  </div>
+  <p class="note">The next pages describe all packages and options.</p>
+  <pre data-email-summary hidden></pre>
+  {{ arches }}
+</section>
+
+<section class="sheet">
+  {{ top }}
+  <div class="section-head">
+    <p class="kicker">Packages</p>
+    <h2>Meet the Ruby community<br>in <em>Modena</em></h2>
+  </div>
+
+  <table class="tiers">
+    <thead>
+      <tr>
+        <td></td>
+        {%- for tier in data.tiers %}
+        <th scope="col">{{ tier.name }}<span class="tiers__price">{% include price.html amount=tier.price %}</span></th>
+        {%- endfor %}
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row">Sponsors</th>
+        {%- for tier in data.tiers %}
+        <td>max {{ tier.max }}</td>
+        {%- endfor %}
+      </tr>
+      {%- for row in data.rows %}
+      <tr>
+        <th scope="row">{{ row.label }}</th>
+        {%- for value in row.values %}
+        <td{% if value == "" %} class="tiers__none"{% endif %}>{% if value == "" %}–{% else %}{{ value }}{% endif %}</td>
+        {%- endfor %}
+      </tr>
+      {%- endfor %}
+      <tr>
+        <th scope="row">Extras</th>
+        {%- for tier in data.tiers %}
+        <td{% if tier.extras == 0 %} class="tiers__none"{% endif %}>{% if tier.extras == 0 %}–{% else %}{{ tier.extras }} of your choice{% endif %}</td>
+        {%- endfor %}
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="extras-list">
+    <h3>Extras</h3>
+    <p>Ruby and Gold sponsors choose their extras from this list. You can add more for {% include price.html amount=data.extra_price %} each.</p>
+    <ul>
+      {%- for extra in data.extras %}
+      <li>{{ extra.name }}</li>
+      {%- endfor %}
+    </ul>
+  </div>
+
+  <div class="community">
+    <h3>{{ data.community.name }}</h3>
+    <span class="community__price">{% include price.html amount=data.community.price %}</span>
+    <span class="community__facts">unlimited slots · no tickets</span>
+    <span class="community__benefit">{{ data.community.description }}</span>
+  </div>
+
+  <p class="note">Prices exclude VAT.</p>
+  {{ arches }}
+</section>
+
+<section class="sheet">
+  {{ top }}
+  <div class="section-head">
+    <p class="kicker">More options</p>
+    <h2>Other ways to<br>sponsor the <em>event</em></h2>
+  </div>
+
+  <p class="lead">You can add these to a package, or choose them on their own.</p>
+
+  <div class="addons">
+    {%- for addon in data.addons %}
+    <article class="addon">
+      <h3>{{ addon.name }}</h3>
+      <span class="addon__price">{% include price.html amount=addon.price %}</span>
+      <p class="addon__desc">{{ addon.description }}</p>
+      <span class="addon__facts">{{ addon.max }} {% if addon.max == 1 %}slot{% else %}slots{% endif %}</span>
+    </article>
+    {%- endfor %}
+    <div class="contact">
+      <h2>Let's talk</h2>
+      <p>Build your package on <a href="{{ site.url }}/sponsorship/">{{ site.url | remove: "https://" }}/sponsorship</a>
+        or write to <a href="mailto:{{ data.email }}">{{ data.email }}</a>.</p>
+    </div>
+  </div>
+  {{ arches }}
+</section>
+
+<script type="application/json" id="sponsorship-data">{{ data | jsonify }}</script>
+<script src="{{ '/assets/js/sponsorship-print.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>

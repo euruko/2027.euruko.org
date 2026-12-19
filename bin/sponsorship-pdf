@@ -1,0 +1,109 @@
+#!/usr/bin/env ruby
+# Usage:
+#   bin/sponsorship-pdf                      general prospectus, written to assets/euruko-2027-sponsorship.pdf
+#   bin/sponsorship-pdf path/to/company.yml  proposal for one company: company.pdf and company.txt (the email)
+#
+# A proposal file looks like this (contact, extras, addons, community and note are optional):
+#
+#   company: Acme GmbH
+#   contact: Jane
+#   tier: gold
+#   extras: [job-board]
+#   addons: [coffee]
+#   community: false
+#   note: You hired many Rubyists this year, the job board could help you find more.
+#
+# The IDs are in _data/sponsorship.yml.
+
+require "bundler/setup"
+require "cgi"
+require "erb"
+require "uri"
+require "webrick"
+require "yaml"
+
+ROOT = File.expand_path("..", __dir__)
+CHROME = ENV.fetch("CHROME", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
+
+def proposal_query(file)
+  proposal = YAML.safe_load_file(file)
+  data = YAML.safe_load_file(File.join(ROOT, "_data/sponsorship.yml"))
+  known = ->(key) { data.fetch(key).map { _1["id"] } }
+
+  abort "#{file}: company is missing" if proposal["company"].to_s.strip.empty?
+  if proposal["tier"] && !known["tiers"].include?(proposal["tier"])
+    abort "#{file}: unknown tier #{proposal["tier"]}, use one of #{known["tiers"].join(", ")}"
+  end
+  %w[extras addons].each do |key|
+    unknown = Array(proposal[key]) - known[key]
+    abort "#{file}: unknown #{key} #{unknown.join(", ")}, use #{known[key].join(", ")}" if unknown.any?
+  end
+
+  query = { "tier" => proposal["tier"], "extras" => Array(proposal["extras"]).join(","),
+            "addons" => Array(proposal["addons"]).join(","), "community" => proposal["community"] ? "1" : nil,
+            "company" => proposal["company"], "note" => proposal["note"] }
+  [proposal, URI.encode_www_form(query.reject { |_, value| value.to_s.empty? })]
+end
+
+def chrome(*args)
+  output = IO.popen([CHROME, "--headless", "--disable-gpu", "--no-pdf-header-footer",
+                     "--virtual-time-budget=10000", *args], err: File::NULL, external_encoding: "UTF-8", &:read)
+  abort "Chrome failed, set CHROME to its path" unless $?.success?
+  output
+end
+
+def serve
+  server = WEBrick::HTTPServer.new(Port: 0, DocumentRoot: File.join(ROOT, "_site"),
+                                   Logger: WEBrick::Log.new(File::NULL), AccessLog: [])
+  thread = Thread.new { server.start }
+  yield "http://127.0.0.1:#{server.config[:Port]}/sponsorship/print/"
+ensure
+  server&.shutdown
+  thread&.join
+end
+
+EMAIL = ERB.new(<<~TEXT, trim_mode: "-")
+  Subject: Sponsoring Euruko 2027 in Modena
+
+  Hi <%= proposal["contact"] || "there" %>,
+
+  Euruko 2027, the European Ruby conference, comes to Modena, Italy, and we would love to have <%= proposal["company"] %> as a sponsor.
+  <%- if proposal["note"] -%>
+
+  <%= proposal["note"] %>
+  <%- end -%>
+
+  This is the package we suggest for you:
+
+  <%= summary %>
+
+  It is only a suggestion. You can change it as you like and send it to us here:
+  <%= link %>
+
+  The attached PDF describes all packages and options. If you have questions, just reply to this email.
+
+  Thank you, and we hope to see you in Modena!
+TEXT
+
+file = ARGV.first
+proposal, query = proposal_query(file) if file
+
+Dir.chdir(ROOT) { system("bundle", "exec", "jekyll", "build", "--quiet", exception: true) }
+
+serve do |url|
+  if file
+    base = File.join(File.dirname(file), File.basename(file, ".*"))
+    page = "#{url}?#{query}"
+    chrome("--print-to-pdf=#{base}.pdf", page)
+
+    dom = chrome("--dump-dom", page)
+    summary = CGI.unescapeHTML(dom[%r{<pre data-email-summary[^>]*>(.*?)</pre>}m, 1])
+    link = CGI.unescapeHTML(dom[/<a data-proposal-link[^>]*href="([^"]+)"/, 1])
+    File.write("#{base}.txt", EMAIL.result(binding), encoding: "UTF-8")
+    puts "Written #{base}.pdf and #{base}.txt"
+  else
+    pdf = File.join(ROOT, "assets/euruko-2027-sponsorship.pdf")
+    chrome("--print-to-pdf=#{pdf}", url)
+    puts "Written #{pdf}"
+  end
+end

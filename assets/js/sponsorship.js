@@ -1,6 +1,7 @@
 const data = JSON.parse(document.getElementById("sponsorship-data").textContent);
 const tiers = Object.fromEntries(data.tiers.map((tier) => [tier.id, tier]));
 const addons = Object.fromEntries(data.addons.map((addon) => [addon.id, addon]));
+const extraNames = Object.fromEntries(data.extras.map((extra) => [extra.id, extra.name]));
 const state = { tier: null, extras: [], addons: new Set(), community: false };
 const pool = document.querySelector("[data-pool]");
 let dragged = null;
@@ -51,11 +52,11 @@ const toggleCommunity = () => {
   state.community = !state.community;
 };
 
-const option = (name) => {
+const option = (id) => {
   const item = document.createElement("li");
   item.className = "picker__option";
-  item.dataset.extra = name;
-  item.textContent = name;
+  item.dataset.extra = id;
+  item.textContent = extraNames[id];
   return item;
 };
 
@@ -99,8 +100,8 @@ const lines = () => {
     const tier = tiers[state.tier];
     result.push([`${tier.name} package`, tier.price]);
     const free = state.extras.slice(0, tier.extras);
-    if (free.length) result.push([`Included extras: ${free.join(", ")}`, null]);
-    state.extras.slice(tier.extras).forEach((name) => result.push([`Extra: ${name}`, data.extra_price]));
+    if (free.length) result.push([`Included extras: ${free.map((id) => extraNames[id]).join(", ")}`, null]);
+    state.extras.slice(tier.extras).forEach((id) => result.push([`Extra: ${extraNames[id]}`, data.extra_price]));
   }
   data.addons.filter((addon) => state.addons.has(addon.id)).forEach((addon) => result.push([addon.name, addon.price]));
   if (state.community) result.push([data.community.name, data.community.price]);
@@ -360,4 +361,16 @@ form.addEventListener("submit", async (event) => {
   }
 });
 
+const params = new URLSearchParams(location.search);
+const listParam = (name) => (params.get(name) || "").split(",").filter(Boolean);
+if (tiers[params.get("tier")]) chooseTier(params.get("tier"));
+listParam("extras").filter((id) => extraNames[id] && takesExtras()).forEach(appendExtra);
+listParam("addons").filter((id) => addons[id]).forEach(toggleAddon);
+if (params.get("community") === "1") toggleCommunity();
+if (params.get("company")) form.company.value = params.get("company");
+if (params.get("email")) form.email.value = params.get("email");
+
 render();
+if (params.get("tier") || params.get("addons") || params.get("community")) {
+  document.querySelector("[data-summary]").scrollIntoView();
+}

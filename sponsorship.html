@@ -50,54 +50,18 @@ noindex: true
           <td>{% if left > 0 %}{{ left }} of {{ tier.max }} left{% else %}Sold out{% endif %}</td>
           {%- endfor %}
         </tr>
+        {%- for row in data.rows %}
         <tr>
-          <th scope="row">Tickets</th>
-          <td>2</td>
-          <td>1</td>
+          <th scope="row">{{ row.label }}</th>
+          {%- for value in row.values %}
+          {%- if value == "" %}
           <td class="tiers__none">–</td>
+          {%- else %}
+          <td>{{ value }}</td>
+          {%- endif %}
+          {%- endfor %}
         </tr>
-        <tr>
-          <th scope="row">Website</th>
-          <td>Large logo + dedicated page</td>
-          <td>Medium logo</td>
-          <td>Small logo</td>
-        </tr>
-        <tr>
-          <th scope="row">Slides and screens</th>
-          <td>Dedicated slide</td>
-          <td>Medium logo</td>
-          <td>Small logo</td>
-        </tr>
-        <tr>
-          <th scope="row">Social media</th>
-          <td>Dedicated post + article</td>
-          <td>Dedicated post</td>
-          <td>Shared post</td>
-        </tr>
-        <tr>
-          <th scope="row">Welcome kit</th>
-          <td>Your item</td>
-          <td>Your item</td>
-          <td>Your item</td>
-        </tr>
-        <tr>
-          <th scope="row">Lanyard</th>
-          <td>Logo</td>
-          <td class="tiers__none">–</td>
-          <td class="tiers__none">–</td>
-        </tr>
-        <tr>
-          <th scope="row">Stage</th>
-          <td>5-minute presentation</td>
-          <td class="tiers__none">–</td>
-          <td class="tiers__none">–</td>
-        </tr>
-        <tr>
-          <th scope="row">Venue</th>
-          <td>Up to 2 company banners or flags</td>
-          <td class="tiers__none">–</td>
-          <td class="tiers__none">–</td>
-        </tr>
+        {%- endfor %}
         <tr>
           <th scope="row">Extras</th>
           {%- for tier in data.tiers %}
@@ -128,7 +92,7 @@ noindex: true
     <p class="picker__warning" data-pool-warning hidden>Choose Ruby or Gold first.</p>
     <ul class="picker__options">
       {%- for extra in data.extras %}
-      <li class="picker__option" data-extra="{{ extra }}">{{ extra }}</li>
+      <li class="picker__option" data-extra="{{ extra.id }}">{{ extra.name }}</li>
       {%- endfor %}
     </ul>
   </section>
@@ -180,6 +144,7 @@ noindex: true
   <h2 class="sponsorship__heading">Let's talk</h2>
   <p class="sponsorship__lead">
     Write to <a href="mailto:{{ data.email }}">{{ data.email }}</a> and we will get back to you.
+    All packages and options are also in <a href="{{ '/assets/euruko-2027-sponsorship.pdf' | relative_url }}" download>this PDF</a>.
   </p>
 </article>
 <script type="application/json" id="sponsorship-data">{{ data | jsonify }}</script>

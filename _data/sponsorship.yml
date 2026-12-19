@@ -22,13 +22,38 @@ tiers:
     taken: 0
     extras: 0
 
+# Benefits table, one value per tier in the order above. Leave a value empty for "–".
+rows:
+  - label: Tickets
+    values: ["2", "1", ""]
+  - label: Website
+    values: [Large logo + dedicated page, Medium logo, Small logo]
+  - label: Slides and screens
+    values: [Dedicated slide, Medium logo, Small logo]
+  - label: Social media
+    values: [Dedicated post + article, Dedicated post, Shared post]
+  - label: Welcome kit
+    values: [Your item, Your item, Your item]
+  - label: Lanyard
+    values: [Logo, "", ""]
+  - label: Stage
+    values: [5-minute presentation, "", ""]
+  - label: Venue
+    values: [Up to 2 company banners or flags, "", ""]
+
 extras:
-  - Logo on tote bag
-  - Logo on the photo magnet
-  - Job board
-  - Table at the venue
-  - Logos wall
-  - 10% off 10 tickets (worth €350)
+  - id: tote-bag
+    name: Logo on tote bag
+  - id: photo-magnet
+    name: Logo on the photo magnet
+  - id: job-board
+    name: Job board
+  - id: table
+    name: Table at the venue
+  - id: logos-wall
+    name: Logos wall
+  - id: ticket-discount
+    name: 10% off 10 tickets (worth €350)
 
 addons:
   - id: speakers-dinner
