@@ -5,30 +5,50 @@ description: Sponsorship packages for Euruko 2027, the European Ruby conference 
 permalink: /sponsorship/
 noindex: true
 ---
+{%- assign data = site.data.sponsorship -%}
 <article class="sponsorship">
   <p class="sponsorship__kicker">Sponsorship</p>
   <h1 class="sponsorship__title">Meet the Ruby community in <em>Modena</em></h1>
   <p class="sponsorship__lead">
     Euruko 2027, the European Ruby conference, comes to Modena, Italy.
+    <span data-js-only hidden>This year, we want to plan sponsorhips a bit different, and allow more companies to join us by offering more options. See below our plans and options:</span>
   </p>
 
   <h2 class="sponsorship__heading">Packages</h2>
   <div class="tiers">
     <table class="tiers__table">
+      <colgroup>
+        <col>
+        {%- for tier in data.tiers %}
+        <col data-col="{{ tier.id }}">
+        {%- endfor %}
+      </colgroup>
       <thead>
         <tr>
           <td></td>
-          <th scope="col">Ruby <span class="sponsorship__price">€4,000</span></th>
-          <th scope="col">Gold <span class="sponsorship__price">€2,000</span></th>
-          <th scope="col">Silver <span class="sponsorship__price">€1,700</span></th>
+          {%- for tier in data.tiers %}
+          <th scope="col">{{ tier.name }} <span class="sponsorship__price">{% include price.html amount=tier.price %}</span></th>
+          {%- endfor %}
+        </tr>
+        <tr class="tiers__choose" data-js-only hidden>
+          <td></td>
+          {%- for tier in data.tiers %}
+          {%- assign left = tier.max | minus: tier.taken %}
+          <td>
+            <button type="button" class="choose" data-choose-tier="{{ tier.id }}" {% if left < 1 %}disabled{% endif %}>
+              {% if left > 0 %}Choose {{ tier.name }}{% else %}Sold out{% endif %}
+            </button>
+          </td>
+          {%- endfor %}
         </tr>
       </thead>
       <tbody>
         <tr>
           <th scope="row">Sponsors</th>
-          <td>max 4</td>
-          <td>max 8</td>
-          <td>max 12</td>
+          {%- for tier in data.tiers %}
+          {%- assign left = tier.max | minus: tier.taken %}
+          <td>{% if left > 0 %}{{ left }} of {{ tier.max }} left{% else %}Sold out{% endif %}</td>
+          {%- endfor %}
         </tr>
         <tr>
           <th scope="row">Tickets</th>
@@ -73,100 +93,93 @@ noindex: true
           <td class="tiers__none">–</td>
         </tr>
         <tr>
-          <th scope="row">Extras</th>
-          <td>
-            <ul class="picker__slots" data-picker-slots>
-              <li class="picker__slot"></li>
-              <li class="picker__slot"></li>
-            </ul>
-          </td>
-          <td>
-            <ul class="picker__slots" data-picker-slots>
-              <li class="picker__slot"></li>
-            </ul>
-          </td>
+          <th scope="row">Venue</th>
+          <td>Up to 2 company banners or flags</td>
           <td class="tiers__none">–</td>
+          <td class="tiers__none">–</td>
+        </tr>
+        <tr>
+          <th scope="row">Extras</th>
+          {%- for tier in data.tiers %}
+          {%- if tier.extras > 0 %}
+          <td data-extras-cell="{{ tier.id }}">
+            <ul class="picker__slots">
+              {%- for i in (1..tier.extras) %}
+              <li class="picker__slot"></li>
+              {%- endfor %}
+            </ul>
+          </td>
+          {%- else %}
+          <td class="tiers__none">–</td>
+          {%- endif %}
+          {%- endfor %}
         </tr>
       </tbody>
     </table>
   </div>
 
-  <section class="picker__pool">
+  <section class="picker__pool" data-pool>
     <p class="sponsorship__included">Extras for Ruby and Gold</p>
-    <p class="picker__hint" hidden>Drag them into the Ruby and Gold slots above.</p>
-    <ul class="picker__options" data-picker-options>
-      <li class="picker__option">Logo on one side of the tote bag</li>
-      <li class="picker__option">Logo on the photo magnet</li>
-      <li class="picker__option">Job board</li>
-      <li class="picker__option">Table at the venue</li>
-      <li class="picker__option">Logos wall</li>
-      <li class="picker__option">10% off 10 tickets (worth €350)</li>
+    <p class="picker__hint">
+      Ruby includes 2 extras, Gold includes 1. You can add more for {% include price.html amount=data.extra_price %}
+      each.
+      <span data-js-only hidden>Drag them into the table or click to add them.</span>
+    </p>
+    <p class="picker__warning" data-pool-warning hidden>Choose Ruby or Gold first.</p>
+    <ul class="picker__options">
+      {%- for extra in data.extras %}
+      <li class="picker__option" data-extra="{{ extra }}">{{ extra }}</li>
+      {%- endfor %}
     </ul>
   </section>
 
   <h2 class="sponsorship__heading">Other ways to sponsor the <em>event</em></h2>
+  <p class="sponsorship__lead">Add them to a package or take them on their own.</p>
   <div class="sponsorship__extras">
-    <section class="sponsorship__card">
-      <h3>Speakers' dinner</h3>
-      <p class="sponsorship__price">€2,000</p>
-      <p>
-        Join us for the speakers' dinner and pay for everyone! The evening before the event, sponsors, speakers and
-        organizers have dinner together in an osteria. We are looking for somebody to pay the bill.
+    {%- for addon in data.addons %}
+    {%- assign left = addon.max | minus: addon.taken %}
+    <section class="sponsorship__card" data-card="{{ addon.id }}">
+      <h3>{{ addon.name | escape }}</h3>
+      <p class="sponsorship__price">{% include price.html amount=addon.price %}</p>
+      <p>{{ addon.description | escape }}</p>
+      <p class="sponsorship__note">
+        {% if left > 0 %}{{ left }} of {{ addon.max }} left{% else %}Sold out{% endif %}
       </p>
-      <p class="sponsorship__note">1 slot</p>
+      <button type="button" class="choose" data-addon="{{ addon.id }}" data-js-only hidden {% if left < 1 %}disabled{% endif %}>
+        {% if left > 0 %}Add{% else %}Sold out{% endif %}
+      </button>
     </section>
-
-    <section class="sponsorship__card">
-      <h3>Party &amp; drinks</h3>
-      <p class="sponsorship__price">€3,000</p>
-      <p>After the event we will have a party. We are looking for somebody to offer the drinks!</p>
-      <p class="sponsorship__note">1 slot</p>
-    </section>
-
-    <section class="sponsorship__card">
-      <h3>T-shirt</h3>
-      <p class="sponsorship__price">€4,000</p>
-      <p>
-        T-shirts are the most wanted conference gadget. Everyone brings them home and they stay with them for many
-        years to come. Do you want your logo on them?
-      </p>
-      <p class="sponsorship__note">2 slots</p>
-    </section>
-
-    <section class="sponsorship__card">
-      <h3>Coffee breaks</h3>
-      <p class="sponsorship__price">€2,000</p>
-      <p>A conference without coffee is like Modena without balsamic vinegar.</p>
-      <p class="sponsorship__note">2 slots</p>
-    </section>
-
-    <section class="sponsorship__card">
-      <h3>Streaming</h3>
-      <p class="sponsorship__price">€2,000</p>
-      <p>
-        Conferences are about networking and community, but some people might not be able to join. By sponsoring
-        the streaming, you allow everyone to see the talks live.
-      </p>
-      <p class="sponsorship__note">1 slot</p>
-    </section>
-
-    <section class="sponsorship__card">
-      <h3>Post-production</h3>
-      <p class="sponsorship__price">€2,000</p>
-      <p>Your logo will be at the beginning of each talk video.</p>
-      <p class="sponsorship__note">1 slot</p>
-    </section>
+    {%- endfor %}
   </div>
 
-  <section class="sponsorship__card sponsorship__card--wide">
-    <h3>Community sponsor <span class="sponsorship__price">€500</span></h3>
-    <p>Logo in the community section of the website.</p>
+  <section class="sponsorship__card sponsorship__card--wide" data-card="community">
+    <h3>{{ data.community.name }} <span class="sponsorship__price">{% include price.html amount=data.community.price %}</span></h3>
+    <p>{{ data.community.description }}</p>
     <p class="sponsorship__note">Unlimited slots · no tickets</p>
+    <button type="button" class="choose" data-community data-js-only hidden>Choose</button>
+  </section>
+
+  <section class="summary" data-summary data-js-only hidden>
+    <h2 class="sponsorship__heading">Your sponsorship</h2>
+    <p class="summary__empty" data-summary-empty>Nothing chosen yet.</p>
+    <ul class="summary__lines" data-summary-lines></ul>
+    <p class="summary__todo" data-summary-todo hidden></p>
+    <p class="summary__total" data-summary-total hidden></p>
+    <form class="interest" data-summary-form action="{{ site.interest_endpoint }}/sponsorship" method="post" hidden>
+      <input class="interest__input" type="text" name="company" autocomplete="organization" required placeholder="company" aria-label="Company" maxlength="200">
+      <input class="interest__input" type="email" name="email" autocomplete="email" required placeholder="email@" aria-label="Email" maxlength="254">
+      <input class="interest__trap" type="text" name="website" tabindex="-1" autocomplete="off" data-1p-ignore data-bwignore data-lpignore="true" data-form-type="other" aria-hidden="true">
+      <div class="cf-turnstile" data-sitekey="{{ site.turnstile_site_key }}" data-theme="light" data-appearance="interaction-only"></div>
+      <button class="interest__button" type="submit">Send us this package →</button>
+    </form>
+    <p class="sponsorship__note" data-summary-note hidden>We will get back to you with the details and the contract.</p>
+    <p class="summary__status" data-summary-status role="status" hidden></p>
   </section>
 
   <h2 class="sponsorship__heading">Let's talk</h2>
   <p class="sponsorship__lead">
-    Write to <a href="mailto:sponsors@euruko.org">sponsors@euruko.org</a> and we will get back to you.
+    Write to <a href="mailto:{{ data.email }}">{{ data.email }}</a> and we will get back to you.
   </p>
 </article>
-<script src="{{ '/assets/js/picker.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer></script>
+<script type="application/json" id="sponsorship-data">{{ data | jsonify }}</script>
+<script src="{{ '/assets/js/sponsorship.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer></script>

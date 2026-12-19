@@ -1,10 +1,16 @@
 name = "euruko-2027-interest"
 main = "index.js"
 compatibility_date = "2026-10-01"
+compatibility_flags = ["nodejs_compat"]
 
 [vars]
 ALLOWED_ORIGINS = "https://2027.euruko.org"
 TITO_ACCOUNT = "venividicodi"
 TITO_EVENT = "euruko-2027"
+SMTP_HOST = "smtp-coorasse.alwaysdata.net"
+SMTP_PORT = "587"
+SMTP_USERNAME = "noreply@venividicodi.it"
+SMTP_FROM = "noreply@venividicodi.it"
+SPONSORS_EMAIL = "sponsors@euruko.org"
 
-# Secrets, set with `wrangler secret put`: TITO_API_TOKEN, TURNSTILE_SECRET
+# Secrets, set with `wrangler secret put`: TITO_API_TOKEN, TURNSTILE_SECRET, SMTP_PASSWORD

@@ -416,6 +416,150 @@ a {
     background: color-mix(in srgb, var(--color-accent) 12%, transparent);
   }
 
+  .tiers__table {
+    col.is-chosen {
+      background: color-mix(in srgb, var(--color-accent) 8%, transparent);
+    }
+
+    .tiers__choose td {
+      padding-top: 4px;
+      padding-bottom: 16px;
+    }
+  }
+
+  .choose {
+    display: inline-block;
+    padding: 8px 14px;
+    background: transparent;
+    color: var(--color-ink);
+    border: 1px solid var(--color-ink);
+    border-radius: 0;
+    font: 500 13px var(--font-mono);
+    text-decoration: none;
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+      border-color: var(--color-accent);
+      color: var(--color-accent);
+    }
+
+    &[aria-pressed="true"] {
+      background: var(--color-ink);
+      color: var(--color-bg);
+
+      &:hover,
+      &:focus-visible {
+        background: var(--color-accent);
+        border-color: var(--color-accent);
+      }
+    }
+
+    &:disabled {
+      color: var(--color-placeholder);
+      border-color: currentColor;
+      cursor: not-allowed;
+    }
+  }
+
+  .sponsorship__card {
+    .choose {
+      margin-top: 16px;
+    }
+
+    &.is-chosen {
+      border-color: var(--color-accent);
+      box-shadow: inset 0 0 0 1px var(--color-accent);
+    }
+  }
+
+  .picker__slot.is-paid::after {
+    content: attr(data-price);
+    align-self: center;
+    padding: 0 6px;
+    font-size: 11px;
+    color: var(--color-muted);
+  }
+
+  .picker__more {
+    padding: 10px;
+    border: 1px dashed var(--color-placeholder);
+    font-size: 11px;
+    text-align: center;
+    color: var(--color-muted);
+  }
+
+  .picker__warning {
+    margin: 0 0 12px;
+    color: var(--color-accent);
+  }
+
+  .picker__pool {
+    &.is-inactive .picker__option {
+      opacity: 0.55;
+    }
+
+    .picker__option.is-chosen {
+      background: color-mix(in srgb, var(--color-accent) 12%, var(--color-surface));
+      border-color: var(--color-accent);
+
+      &::before {
+        content: "✓";
+        font-size: 11px;
+        line-height: 1.9;
+      }
+    }
+  }
+
+  .sponsorship__heading + .sponsorship__lead:has(+ .sponsorship__extras) {
+    margin: 0 0 20px;
+  }
+
+  .summary__empty {
+    color: var(--color-muted);
+  }
+
+  .summary__lines {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    max-width: 560px;
+
+    li {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 10px 0;
+      border-top: 1px solid #D9C7BA;
+
+      span:last-child {
+        white-space: nowrap;
+        color: var(--color-muted);
+      }
+    }
+  }
+
+  .summary__todo {
+    color: var(--color-accent);
+  }
+
+  .summary__total {
+    max-width: 560px;
+    margin: 0 0 20px;
+    padding-top: 12px;
+    border-top: 1px solid var(--color-ink);
+    font: italic 400 24px/1.2 var(--font-serif);
+    text-align: right;
+  }
+
+  .summary .interest {
+    margin-top: 0;
+  }
+
+  .summary__status {
+    font-weight: 500;
+  }
+
   .sponsorship__card--wide {
     margin-top: 16px;
     background: transparent;

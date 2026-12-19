@@ -13,10 +13,58 @@ export default {
       return new Response("Forbidden", { status: 403 });
     }
 
+    if (new URL(request.url).pathname === "/sponsorship") {
+      const sent = await requestSponsorship(request, env);
+      return Response.json({ sent }, { status: sent ? 200 : 422, headers: { "Access-Control-Allow-Origin": origin } });
+    }
+
     const outcome = await subscribe(request, env);
     return Response.redirect(`${origin}/interested/${outcome}/`, 303);
   },
 };
+
+export const mailer = {
+  async send(env, message) {
+    const { WorkerMailer } = await import("worker-mailer");
+    await WorkerMailer.send(
+      {
+        host: env.SMTP_HOST,
+        port: Number(env.SMTP_PORT),
+        startTls: true,
+        credentials: { username: env.SMTP_USERNAME, password: env.SMTP_PASSWORD },
+        authType: "plain",
+      },
+      message,
+    );
+  },
+};
+
+const oneLine = (value, max) => String(value || "").replace(/\s+/g, " ").trim().slice(0, max);
+
+async function requestSponsorship(request, env) {
+  const form = await request.formData();
+  const company = oneLine(form.get("company"), 200);
+  const email = oneLine(form.get("email"), 254);
+  const choice = String(form.get("choice") || "").trim().slice(0, 5000);
+
+  if (form.get("website")) return true;
+  if (!company || !choice || !EMAIL_PATTERN.test(email)) return false;
+  if (!(await humanVerified(form.get("cf-turnstile-response"), request, env))) return false;
+
+  try {
+    await mailer.send(env, {
+      from: { name: "Euruko 2027 website", email: env.SMTP_FROM },
+      to: env.SPONSORS_EMAIL,
+      reply: { name: company, email },
+      subject: `Sponsorship request: ${company}`,
+      text: `Company: ${company}\nEmail: ${email}\n\n${choice}\n`,
+    });
+    return true;
+  } catch (error) {
+    console.error("Sponsorship email failed", error);
+    return false;
+  }
+}
 
 async function subscribe(request, env) {
   const form = await request.formData();

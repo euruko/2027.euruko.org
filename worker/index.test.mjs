@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { afterEach, describe, it } from "node:test";
-import worker from "./index.js";
+import worker, { mailer } from "./index.js";
 
 const env = {
   ALLOWED_ORIGINS: "https://2027.euruko.org",
@@ -8,6 +8,8 @@ const env = {
   TITO_EVENT: "euruko-2027",
   TITO_API_TOKEN: "tito-secret",
   TURNSTILE_SECRET: "turnstile-secret",
+  SMTP_FROM: "noreply@venividicodi.it",
+  SPONSORS_EMAIL: "sponsors@euruko.org",
 };
 
 const realFetch = globalThis.fetch;
@@ -93,5 +95,100 @@ describe("interest worker", () => {
 
     stubFetch({ tito: 500 });
     assert.match((await submit(valid)).headers.get("Location"), /error/);
+  });
+});
+
+describe("sponsorship requests", () => {
+  const realSend = mailer.send;
+  let sent;
+
+  const request = (fields, { origin = "https://2027.euruko.org" } = {}) =>
+    worker.fetch(
+      new Request("https://interest.example/sponsorship", {
+        method: "POST",
+        headers: { Origin: origin },
+        body: new URLSearchParams(fields),
+      }),
+      env,
+    );
+
+  const valid = {
+    company: "Acme",
+    email: "ada@acme.example",
+    choice: "- Ruby package (€4,000)\n\nTotal: €4,000 excl. VAT",
+    "cf-turnstile-response": "token",
+  };
+
+  afterEach(() => {
+    globalThis.fetch = realFetch;
+    mailer.send = realSend;
+  });
+
+  function stubMailer({ fails = false } = {}) {
+    sent = [];
+    mailer.send = async (_env, message) => {
+      if (fails) throw new Error("SMTP down");
+      sent.push(message);
+    };
+  }
+
+  it("emails the chosen package to the sponsors address", async () => {
+    stubFetch();
+    stubMailer();
+    const response = await request(valid);
+
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get("Access-Control-Allow-Origin"), "https://2027.euruko.org");
+    assert.deepEqual(await response.json(), { sent: true });
+    assert.equal(sent.length, 1);
+    assert.equal(sent[0].to, "sponsors@euruko.org");
+    assert.deepEqual(sent[0].reply, { name: "Acme", email: "ada@acme.example" });
+    assert.equal(sent[0].subject, "Sponsorship request: Acme");
+    assert.match(sent[0].text, /Ruby package/);
+  });
+
+  it("keeps the subject on one line", async () => {
+    stubFetch();
+    stubMailer();
+    await request({ ...valid, company: "Acme\r\nBcc: spam@example.com" });
+
+    assert.equal(sent[0].subject, "Sponsorship request: Acme Bcc: spam@example.com");
+  });
+
+  it("refuses missing fields, bad emails and failed Turnstile checks", async () => {
+    stubFetch();
+    stubMailer();
+    assert.equal((await request({ ...valid, company: "" })).status, 422);
+    assert.equal((await request({ ...valid, email: "nope" })).status, 422);
+    assert.equal((await request({ ...valid, choice: "" })).status, 422);
+
+    stubFetch({ turnstile: false });
+    assert.equal((await request(valid)).status, 422);
+    assert.equal(sent.length, 0);
+  });
+
+  it("reports a failure when the email cannot be sent", async () => {
+    stubFetch();
+    stubMailer({ fails: true });
+    const original = console.error;
+    console.error = () => {};
+    const response = await request(valid);
+    console.error = original;
+
+    assert.deepEqual(await response.json(), { sent: false });
+  });
+
+  it("pretends to succeed on the honeypot without sending", async () => {
+    stubFetch();
+    stubMailer();
+    const response = await request({ ...valid, website: "http://spam.example" });
+
+    assert.deepEqual(await response.json(), { sent: true });
+    assert.equal(sent.length, 0);
+  });
+
+  it("rejects other origins", async () => {
+    stubMailer();
+    assert.equal((await request(valid, { origin: "https://evil.example" })).status, 403);
   });
 });

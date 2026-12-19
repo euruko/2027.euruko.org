@@ -1,0 +1,12 @@
+{
+  "name": "euruko-2027-interest",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "deploy": "wrangler deploy"
+  },
+  "dependencies": {
+    "worker-mailer": "^1.3.1"
+  }
+}

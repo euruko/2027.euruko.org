@@ -1,0 +1,80 @@
+# Raise "taken" when a sponsor signs: the page shows what is left and hides what is sold out.
+email: sponsors@euruko.org
+extra_price: 200
+
+tiers:
+  - id: ruby
+    name: Ruby
+    price: 4000
+    max: 4
+    taken: 0
+    extras: 2
+  - id: gold
+    name: Gold
+    price: 2000
+    max: 8
+    taken: 0
+    extras: 1
+  - id: silver
+    name: Silver
+    price: 1600
+    max: 12
+    taken: 0
+    extras: 0
+
+extras:
+  - Logo on tote bag
+  - Logo on the photo magnet
+  - Job board
+  - Table at the venue
+  - Logos wall
+  - 10% off 10 tickets (worth €350)
+
+addons:
+  - id: speakers-dinner
+    name: Speakers' dinner
+    price: 2000
+    max: 1
+    taken: 0
+    description: >-
+      Join us for the speakers' dinner and pay for everyone! The evening before the event, sponsors, speakers and
+      organizers have dinner together in an osteria. We are looking for somebody to pay the bill.
+  - id: party
+    name: Party & drinks
+    price: 3000
+    max: 1
+    taken: 0
+    description: After the event we will have a party. We are looking for somebody to offer the drinks!
+  - id: t-shirt
+    name: T-shirt
+    price: 4000
+    max: 2
+    taken: 0
+    description: >-
+      T-shirts are the most wanted conference gadget. Everyone brings them home and they stay with them for many
+      years to come. Do you want your logo on them?
+  - id: coffee
+    name: Coffee breaks
+    price: 2000
+    max: 2
+    taken: 0
+    description: A conference without coffee is like Modena without balsamic vinegar.
+  - id: streaming
+    name: Streaming
+    price: 2000
+    max: 1
+    taken: 0
+    description: >-
+      Conferences are about networking and community, but some people might not be able to join. By sponsoring
+      the streaming, you allow everyone to see the talks live.
+  - id: post-production
+    name: Post-production
+    price: 2000
+    max: 1
+    taken: 0
+    description: Your logo will be at the beginning of each talk video.
+
+community:
+  name: Community sponsor
+  price: 500
+  description: Logo in the community section of the website.
