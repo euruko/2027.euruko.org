@@ -554,6 +554,11 @@ a {
 
   .summary .interest {
     margin-top: 0;
+
+    .summary__check {
+      order: 1;
+      flex: 1 0 100%;
+    }
   }
 
   .summary__status {

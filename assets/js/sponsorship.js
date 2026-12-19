@@ -274,23 +274,42 @@ document.addEventListener("drop", (event) => {
   render();
 });
 
-const usedTokens = new Set();
+const check = form.querySelector("[data-turnstile]");
+let widget = null;
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
+const turnstileReady = async () => {
+  for (let attempt = 0; attempt < 40 && !window.turnstile; attempt++) await wait(250);
+  return window.turnstile;
+};
+
+// Tokens work once and a widget rendered while hidden may never answer, so every send gets a new widget.
 const freshToken = async () => {
-  for (let attempt = 0; attempt < 80; attempt++) {
-    const token = window.turnstile?.getResponse();
-    if (token && !usedTokens.has(token)) return token;
-    await wait(250);
-  }
-  return null;
+  const turnstile = await turnstileReady();
+  if (!turnstile) return null;
+  if (widget !== null) turnstile.remove(widget);
+
+  return new Promise((resolve) => {
+    const done = (token) => {
+      clearTimeout(timer);
+      resolve(token || null);
+    };
+    const timer = setTimeout(() => done(null), 60000);
+    widget = turnstile.render(check, {
+      sitekey: check.dataset.sitekey,
+      theme: "light",
+      appearance: "interaction-only",
+      callback: done,
+      "error-callback": () => done(null),
+      "timeout-callback": () => done(null),
+    });
+  });
 };
 
 const post = async () => {
   const token = await freshToken();
   if (!token) return "verification";
 
-  usedTokens.add(token);
   const body = new FormData(form);
   body.set("cf-turnstile-response", token);
   body.set("choice", choice);
@@ -301,8 +320,6 @@ const post = async () => {
     return result.sent ? null : result.error || "delivery";
   } catch {
     return "delivery";
-  } finally {
-    window.turnstile?.reset();
   }
 };
 
